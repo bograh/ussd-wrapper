@@ -1,56 +1,74 @@
-# Welcome to your Expo app 👋
+# MoMoHub
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**MoMoHub** is an offline-first Android-primary mobile money assistant that wraps USSD flows
+for **MTN MoMo** and **Telecel Cash** in Ghana. The app pre-fills every step of a USSD code
+up to the PIN prompt, then hands off to the carrier's native USSD dialog. The MoMo PIN is
+never typed into MoMoHub.
 
-## Get started
+- **Design spec:** [`docs/superpowers/specs/2026-05-17-momohub-mvp-design.md`](docs/superpowers/specs/2026-05-17-momohub-mvp-design.md)
+- **Implementation plan:** [`docs/superpowers/plans/2026-05-17-momohub-mvp.md`](docs/superpowers/plans/2026-05-17-momohub-mvp.md)
+- **Manual test checklist:** [`docs/manual-test-checklist.md`](docs/manual-test-checklist.md)
 
-1. Install dependencies
+## Architecture
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+UI (Expo Router + RN + NativeWind)
+  └─ Application (orchestrators, app-lock, onboarding-status)
+      └─ Domain & service layer
+          ├─ flow-engine    pure code: buildUssdCode, validators, registry
+          ├─ carriers/      MTN + Telecel flow configs (JSON)
+          ├─ repositories/  wallets, transactions, sessions, settings
+          └─ db/            Drizzle schema + expo-sqlite
+      └─ Platform adapters
+          └─ modules/ussd-dialer
+              ├─ android    Kotlin: Intent.ACTION_CALL with CALL_PHONE
+              └─ ios        Swift stub (returns unsupported-platform)
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Quick start
 
-### Other setup steps
+```bash
+pnpm install
+pnpm test              # vitest pure & repo tests
+pnpm typecheck
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+# Android dev (custom dev client — Expo Go cannot run the native module)
+pnpm expo prebuild --clean
+pnpm expo run:android
+```
 
-## Learn more
+## USSD flow configs
 
-To learn more about developing your project with Expo, look at the following resources:
+Carrier flows live in `src/carriers/*.flows.ts` as JSON-only configs. Adding a new flow
+does not require engine changes — just append a new flow to the registry.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```ts
+export const MTN_SEND_TO_MOMO_USER: UssdFlow = {
+  id: 'mtn.send-to-momo-user',
+  network: 'mtn',
+  baseCode: '*170',
+  steps: [
+    { kind: 'menu', value: '1' },
+    { kind: 'menu', value: '1' },
+    { kind: 'input', token: 'recipient_msisdn', validator: 'msisdn-gh' },
+    { kind: 'input', token: 'amount_pesewas', validator: 'amount-pesewas' },
+    { kind: 'input', token: 'reference', validator: 'reference', optional: true },
+  ],
+  terminator: 'pin-prompt',
+};
+```
 
-## Join the community
+## Constraints worth knowing
 
-Join our community of developers creating universal apps.
+- **No PIN ever stored.** Carrier asks for it in its native USSD dialog.
+- **Android only** for Send Money. iOS shell installs and shows history/settings only.
+- **Custom dev client required** — `expo run:android` builds it. Expo Go won't work.
+- **Outcome is user-confirmed**, not scraped from the carrier dialog. Honest and survives Play Store review.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Next sub-projects (not in this MVP)
+
+- Buy Airtime / Pay Bill / Cash Out flows
+- Multi-account per network
+- Accessibility Service for full USSD automation (Phase 2 research)
+- Go backend + cross-device sync
+- Twi/Ewe localization

@@ -1,8 +1,3 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
@@ -28,13 +23,9 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -63,3 +54,19 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+export const brand = {
+  mtn: '#FFCC00',
+  mtnInk: '#1A1A1A',
+  telecel: '#E60000',
+  telecelInk: '#FFFFFF',
+  canvas: '#FFFFFF',
+  canvasMuted: '#F5F5F7',
+  ink: '#1A1A1A',
+  inkSoft: '#6B6B70',
+  line: '#E5E5EA',
+  success: '#0E7C3A',
+  danger: '#C0392B',
+} as const;
+
+export const radii = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;

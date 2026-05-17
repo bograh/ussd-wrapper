@@ -1,0 +1,77 @@
+export const t = {
+  app: {
+    name: 'MoMoHub',
+    tagline: 'Your Offline Money Management App',
+  },
+  onboarding: {
+    title: 'Welcome to MoMoHub',
+    chooseNetwork: 'Pick your network(s)',
+    enterPhone: 'Enter your mobile money number',
+    biometricTitle: 'Lock the app with your fingerprint?',
+    biometricBody:
+      'We never store your MoMo PIN. The lock only protects your history and saved numbers.',
+    continue: 'Continue',
+    skip: 'Skip',
+    notNow: 'Not now',
+  },
+  dashboard: {
+    welcomeBack: (name?: string) => (name ? `Welcome back, ${name}` : 'Welcome back'),
+    totalBalance: 'TOTAL BALANCE',
+    quickActions: 'Quick Actions',
+    comingSoon: 'Coming soon',
+    needsInternet: "Is this an Internet feature? No — MoMoHub works offline.",
+  },
+  sendMoney: {
+    title: 'Send Money',
+    enterReceiver: 'Enter Receiver Details',
+    recipient: 'Recipient phone',
+    amount: 'Amount (GHS)',
+    reference: 'Reference (optional)',
+    sourceWallet: 'Send from',
+    proceed: 'Proceed',
+    review: 'Review and confirm',
+    iosUnsupported:
+      'Sending money via USSD requires an Android device. View your history below.',
+  },
+  session: {
+    ready: 'Ready to dial',
+    sessionActive: 'USSD Session Active',
+    instructions:
+      'When the USSD dialog appears, enter your MoMo PIN to complete the transfer. Return here when done.',
+    startSession: 'Start session',
+    endSession: 'End session',
+    confirmOutcome: 'Confirm outcome',
+    success: 'Successful',
+    failed: 'Failed',
+    cancelled: 'Cancelled',
+    reasonPrompt: 'What went wrong?',
+    reasonNetworkBusy: 'Network busy',
+    reasonWrongPin: 'Wrong PIN',
+    reasonInsufficient: 'Insufficient balance',
+    reasonOther: 'Other',
+    reasonDetail: 'Add details (optional)',
+  },
+  history: {
+    title: 'Transaction History',
+    empty: 'No transactions yet',
+    filterNetwork: 'Network',
+    filterAll: 'All',
+    pendingBanner: 'You have an unresolved transaction. Confirm outcome?',
+  },
+  settings: {
+    title: 'Settings',
+    wallets: 'Your wallets',
+    biometric: 'Biometric lock',
+    appVersion: 'App version',
+    privacy: 'We never store your MoMo PIN. All transaction logs stay on this device.',
+  },
+  errors: {
+    permissionDenied: 'MoMoHub needs phone permission to dial USSD codes.',
+    openSettings: 'Open settings',
+    noSim: 'Insert an MTN or Telecel SIM to continue.',
+    invalidPhone: 'Enter a valid Ghana mobile number.',
+    invalidAmount: 'Enter a whole-cedi amount.',
+    fractionalNotSupported:
+      'USSD does not support kobo amounts. Use whole cedis (e.g. 50, not 50.50).',
+  },
+};
